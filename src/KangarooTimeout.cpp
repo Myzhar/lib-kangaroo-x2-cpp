@@ -23,7 +23,7 @@ USE OR PERFORMANCE OF THIS SOFTWARE.
 namespace kx2
 {
 
-KangarooTimeout::KangarooTimeout(uint64_t timeoutMS)
+KangarooTimeout::KangarooTimeout(int64_t timeoutMS)
 : _timeoutMS(timeoutMS)
 {
   reset();
@@ -42,9 +42,9 @@ void KangarooTimeout::expire()
   if (!canExpire()) {
     return;
   }
-  _start = millis() - _timeoutMS;
+  _start = static_cast<int64_t>(millis()) - _timeoutMS;
 }
 
-void KangarooTimeout::reset() {_start = millis();}
+void KangarooTimeout::reset() {_start = static_cast<int64_t>(millis());}
 
 }  // namespace kx2

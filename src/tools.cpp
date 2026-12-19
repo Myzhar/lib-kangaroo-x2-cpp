@@ -1,13 +1,15 @@
 #include "tools.hpp"
 
-#include <math.h>
+#include <cmath>
 
 namespace kx2
 {
 
 uint64_t millis()
 {
-  auto now = std::chrono::system_clock::now();
+  // Monotonic clock: timeouts must not be affected by wall-clock jumps
+  // (NTP corrections, manual date changes, ...).
+  auto now = std::chrono::steady_clock::now();
   auto duration = now.time_since_epoch();
   uint64_t msec =
     std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
@@ -61,6 +63,18 @@ bool calculateDiffDriveUnits(
   uint32_t & out_drive_lines,
   uint32_t & out_turn_lines)
 {
+  out_drive_dist = 0;
+  out_drive_lines = 0;
+  out_turn_lines = 0;
+
+  // Invalid geometry would cause a division by zero and an undefined
+  // float -> unsigned conversion below.
+  if (!(wheel_radius > 0.0f) || !(wheel_dist > 0.0f) || encoder_lines == 0 ||
+    !(gear_ratio_mul > 0.0f))
+  {
+    return false;
+  }
+
   // ----> Forwarding
   float F = 2.0f * M_PI * wheel_radius;
   out_drive_dist = static_cast<uint32_t>(std::round(F));

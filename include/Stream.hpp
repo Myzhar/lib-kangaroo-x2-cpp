@@ -3,7 +3,9 @@
 
 #include "SerialPort.h"
 
-#include <atomic>
+#include <sys/types.h>
+
+#include <memory>
 #include <string>
 
 #include "types.hpp"
@@ -20,12 +22,19 @@ public:
   ~Stream();
 
   bool openSerialPort(
-    std::string & port_name,
-    const LibSerial::BaudRate & baudrate = LibSerial::BaudRate::BAUD_1152000);
+    const std::string & port_name,
+    const LibSerial::BaudRate & baudrate = LibSerial::BaudRate::BAUD_115200);
   void close();
 
+  /// @brief Write a buffer to the serial port
+  /// @return the number of bytes written, or -1 on error (port not open, I/O error)
   ssize_t writeBuffer(const uint8_t * buffer, size_t lengthOfBuffer);
+
+  /// @brief Read a single byte, waiting at most READ_TIMEOUT_MSEC
+  /// @return false on timeout or error
   bool readByte(uint8_t & data);
+
+  static constexpr size_t READ_TIMEOUT_MSEC = 25;
 
 protected:
 

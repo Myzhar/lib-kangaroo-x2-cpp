@@ -19,7 +19,7 @@ public:
   Constructs a KangarooTimeout object. The starting time is captured.
   \param timeoutMS The timeout duration, in milliseconds.
   */
-  explicit KangarooTimeout(uint64_t timeoutMS);
+  explicit KangarooTimeout(int64_t timeoutMS);
 
 public:
   /*!
